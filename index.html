@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surprise for Shahood❤️ </title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #050505;
+            font-family: 'Georgia', serif;
+            color: #f1d279;
+            overflow: hidden;
+            text-align: center;
+            position: relative;
+        }
+
+        /* حاوية أنميشن بتلات الورد المتساقطة في الخلفية */
+        .rose-petals-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+        }
+
+        /* بتلة الورد المخصصة للخلفية */
+        .ambient-petal {
+            position: absolute;
+            background: linear-gradient(135deg, #ff4d6d, #ff758f);
+            border-radius: 100% 0% 100% 40% / 100% 40% 100% 0%;
+            opacity: 0;
+            box-shadow: inset -2px -2px 6px rgba(0,0,0,0.2), 0 4px 10px rgba(255, 77, 109, 0.2);
+        }
+
+        /* هالة ضوئية خافتة متحركة في الخلفية */
+        .aurora-glow {
+            position: fixed;
+            top: -20%;
+            left: -20%;
+            width: 140vw;
+            height: 140vh;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 77, 109, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(241, 210, 121, 0.05) 0%, transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+            animation: auroraMove 15s infinite alternate ease-in-out;
+        }
+
+        @keyframes auroraMove {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            100% { transform: translate(5vw, 5vh) rotate(10deg); }
+        }
+
+        /* تصميم مشغل الموسيقى الفخم المستوحى من الصورة */
+        .custom-player {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(20, 20, 20, 0.85);
+            border: 1px solid rgba(241, 210, 121, 0.3);
+            border-radius: 40px;
+            padding: 8px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 250;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 15px rgba(241, 210, 121, 0.1);
+            backdrop-filter: blur(10px);
+            max-width: 400px;
+            direction: rtl; /* ليتناسب مع النمط العربي والمصري للأغنية */
+        }
+
+        /* الأسطوانة الدائرية المتحركة */
+        .player-track-img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: 2px solid #f1d279;
+            background: radial-gradient(circle, #333 30%, #111 70%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            animation: rotateDisk 8s linear infinite;
+            animation-play-state: paused;
+        }
+
+        @keyframes rotateDisk {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .player-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .play-btn {
+            background-color: rgba(241, 210, 121, 0.2);
+            border: 1px solid #f1d279;
+            color: #f1d279;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .play-btn:hover {
+            background-color: #f1d279;
+            color: #000;
+        }
+
+        .track-info-block {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            min-width: 100px;
+        }
+
+        .track-title {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #f1d279;
+            margin-bottom: 4px;
+        }
+
+        .time-display {
+            font-size: 0.75rem;
+            color: #a8a8a8;
+            font-family: monospace;
+        }
+
+        /* ذبذبات أنميشن الصوت المستوحاة من الصورة */
+        .audio-wave {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            height: 20px;
+            padding-left: 5px;
+        }
+
+        .wave-bar {
+            width: 3px;
+            height: 5px;
+            background-color: #f1d279;
+            border-radius: 2px;
+            transition: height 0.2s ease;
+        }
+
+        /* الأنميشن الفعلي للذبذبات عند التشغيل */
+        .audio-wave.playing .wave-bar {
+            animation: bounce 0.8s ease-in-out infinite alternate;
+        }
+        .audio-wave.playing .wave-bar:nth-child(1) { animation-delay: 0.1s; }
+        .audio-wave.playing .wave-bar:nth-child(2) { animation-delay: 0.4s; }
+        .audio-wave.playing .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+        .audio-wave.playing .wave-bar:nth-child(4) { animation-delay: 0.6s; }
+        .audio-wave.playing .wave-bar:nth-child(5) { animation-delay: 0.3s; }
+
+        @keyframes bounce {
+            0% { height: 5px; }
+            100% { height: 22px; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 100;
+            width: 90%;
+            max-width: 600px;
+            pointer-events: none;
+        }
+
+        #question-screen, #love-screen {
+            pointer-events: auto;
+        }
+
+        #question-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-style: italic;
+            margin-bottom: 2rem;
+            text-shadow: 0 0 12px rgba(241, 210, 121, 0.4);
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 20px;
+        }
+
+        .action-button {
+            background-color: #f1d279;
+            color: #000000;
+            border: 2px solid #f1d279;
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(241, 210, 121, 0.2);
+        }
+
+        .action-button:hover {
+            background-color: transparent;
+            color: #f1d279;
+            box-shadow: 0 0 25px rgba(241, 210, 121, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* زر الرجوع */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background-color: rgba(241, 210, 121, 0.1);
+            color: #f1d279;
+            border: 1px solid #f1d279;
+            padding: 8px 18px;
+            font-size: 0.9rem;
+            border-radius: 20px;
+            z-index: 200;
+            display: none;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background-color: #f1d279;
+            color: #000000;
+            box-shadow: 0 0 15px rgba(241, 210, 121, 0.4);
+        }
+
+        #love-screen {
+            display: none;
+            opacity: 0;
+            flex-direction: column;
+            align-items: center;
+            transition: opacity 0.5s ease;
+        }
+
+        .love-title {
+            font-size: 3.2rem;
+            font-style: italic;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 15px rgba(255, 77, 109, 0.6);
+            color: #ff4d6d;
+        }
+
+        .sub-title {
+            font-size: 1.2rem;
+            letter-spacing: 2px;
+            color: #a8a8a8;
+        }
+
+        .heart {
+            position: absolute;
+            color: #ff4d6d;
+            font-size: 20px;
+            position: fixed;
+            top: -10%;
+            z-index: 10;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        .flower-artwork-container {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 5;
+        }
+
+        .header-title {
+            position: absolute;
+            top: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 2.8rem;
+            font-weight: bold;
+            font-style: italic;
+            color: #ff758f;
+            text-shadow: 0 0 20px rgba(255, 117, 143, 0.8);
+            z-index: 20;
+            opacity: 0;
+        }
+
+        svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .glow-dot {
+            fill: #ffeb3b;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="aurora-glow"></div>
+    <div class="rose-petals-bg" id="petals-container"></div>
+
+    <!-- ملف الأغنية محلي (Local) لضمان التشغيل والاستقرار التام -->
+    <audio id="bg-music" loop preload="auto">
+        <source src="W-bena- Ma3d.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- مشغل الموسيقى المطور بناءً على تصميم الصورة المرسلة -->
+    <div class="custom-player" id="music-player">
+        <div class="player-track-img" id="disk-image">❤️</div>
+        
+        <div class="player-controls">
+            <div class="play-btn" id="play-pause-icon" onclick="toggleMusic()">▶</div>
+        </div>
+
+        <div class="track-info-block">
+            <div class="track-title">W-bena- Ma3d 🎵</div>
+            <div class="time-display" id="track-time">0:00</div>
+        </div>
+
+        <div class="audio-wave" id="wave-animation">
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+            <div class="wave-bar"></div>
+        </div>
+    </div>
+
+    <button class="back-btn" id="back-button" onclick="goBack()">↩ Back</button>
+
+    <div class="container" id="main-container">
+        <div id="question-screen">
+            <h1>Small surprise for you can you accept it ya ,Shahd ?</h1>
+            <div class="btn-container">
+                <button class="action-button" onclick="handleChoice('mau')">Especially Shahd</button>
+                <button class="action-button" onclick="handleChoice('mauBanget')">For your Eyes</button>
+            </div>
+        </div>
+
+        <div id="love-screen">
+          <h1 class="love-title">I'm happy you are in my life ❤️</h1>
+          <h1 class="love-title">سعيد انك في حياتي❤️</h1>
+          <p class="sub-title">I hope we be always together and </p>
+          <p class="sub-title"> and will be by your side forever  </p>
+          <p class="sub-title"> اطمني كل الصعب هيعدي خليكي جميله زي ما انتي اطمني انا جمبك مش هسيبك❤️ </p>
+        </div>
+    </div>
+
+    <div class="flower-artwork-container" id="flower-wrapper">
+        <div class="header-title" id="proud-text">Proud of you ya Shahood❤️</div>
+
+        <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMax meet">
+            <defs>
+                <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="5" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+            </defs>
+            <g id="glow-dots-group"></g>
+            <g id="grass-artwork">
+                <path class="grass-blade" d="M 230 600 Q 180 400 245 230" fill="none" stroke="#256828" stroke-width="5" stroke-linecap="round" stroke-dasharray="800" stroke-dashoffset="800"/>
+                <path class="grass-blade" d="M 240 600 Q 140 460 180 340" fill="none" stroke="#3d9e42" stroke-width="4" stroke-linecap="round" stroke-dasharray="800" stroke-dashoffset="800"/>
+                <path class="grass-blade" d="M 580 600 Q 640 450 610 320" fill="none" stroke="#256828" stroke-width="4" stroke-linecap="round" stroke-dasharray="800" stroke-dashoffset="800"/>
+                <path class="grass-blade" d="M 560 600 Q 610 500 635 410" fill="none" stroke="#3d9e42" stroke-width="3" stroke-linecap="round" stroke-dasharray="800" stroke-dashoffset="800"/>
+                <path class="grass-blade" d="M 320 600 Q 300 540 330 500" fill="none" stroke="#1b4d1e" stroke-width="6" stroke-dasharray="300" stroke-dashoffset="300"/>
+                <path class="grass-blade" d="M 480 600 Q 500 550 470 510" fill="none" stroke="#1b4d1e" stroke-width="6" stroke-dasharray="300" stroke-dashoffset="300"/>
+            </g>
+            <g id="main-flowers">
+                <path id="art-stem1" d="M 370 600 Q 370 420 340 280" fill="none" stroke="#b06d3b" stroke-width="5" stroke-dasharray="600" stroke-dashoffset="600"/>
+                <g class="art-leaves" opacity="0" style="transform-origin: 350px 350px;">
+                    <path d="M 360 400 Q 320 380 335 420 Z" fill="#388e3c" opacity="0.9"/>
+                    <path d="M 355 340 Q 380 320 370 350 Z" fill="#4caf50" opacity="0.8"/>
+                </g>
+                <g id="art-flower1" opacity="0" filter="url(#softGlow)" transform="translate(340, 280)" style="transform-origin: center;">
+                    <g rotate="-15">
+                        <g transform="rotate(0)"><ellipse cx="0" cy="-15" rx="8" ry="15" fill="#ff8fa3"/></g>
+                        <g transform="rotate(72)"><ellipse cx="0" cy="-15" rx="8" ry="15" fill="#ff8fa3"/></g>
+                        <g transform="rotate(144)"><ellipse cx="0" cy="-15" rx="8" ry="15" fill="#ff8fa3"/></g>
+                        <g transform="rotate(216)"><ellipse cx="0" cy="-15" rx="8" ry="15" fill="#ff8fa3"/></g>
+                        <g transform="rotate(288)"><ellipse cx="0" cy="-15" rx="8" ry="15" fill="#ff8fa3"/></g>
+                        <circle r="9" fill="#ffeb3b"/>
+                        <circle r="4" fill="#fffde7"/>
+                    </g>
+                </g>
+
+                <path id="art-stem2" d="M 400 600 Q 400 400 400 170" fill="none" stroke="#c47a44" stroke-width="6" stroke-dasharray="600" stroke-dashoffset="600"/>
+                <g class="art-leaves" opacity="0" style="transform-origin: 400px 300px;">
+                    <path d="M 400 310 Q 435 290 420 330 Z" fill="#4caf50"/>
+                    <path d="M 400 240 Q 365 220 380 260 Z" fill="#2e7d32"/>
+                </g>
+                <g id="art-flower2" opacity="0" filter="url(#softGlow)" transform="translate(400, 170)" style="transform-origin: center;">
+                    <g>
+                        <g transform="rotate(0)"><ellipse cx="0" cy="-19" rx="10" ry="19" fill="#ff6b8b"/></g>
+                        <g transform="rotate(60)"><ellipse cx="0" cy="-19" rx="10" ry="19" fill="#ff6b8b"/></g>
+                        <g transform="rotate(120)"><ellipse cx="0" cy="-19" rx="10" ry="19" fill="#ff6b8b"/></g>
+                        <g transform="rotate(180)"><ellipse cx="0" cy="-19" rx="10" ry="19" fill="#ff6b8b"/></g>
+                        <g transform="rotate(240)"><ellipse cx="0" cy="-19" rx="10" ry="19" fill="#ff6b8b"/></g>
+                        <g transform="rotate(300)"><ellipse cx="0" cy="-19" rx="10" ry="19" fill="#ff6b8b"/></g>
+                        <circle r="11" fill="#ffeb3b"/>
+                        <circle r="5" fill="#fffde7"/>
+                    </g>
+                </g>
+
+                <path id="art-stem3" d="M 430 600 Q 430 430 460 270" fill="none" stroke="#b06d3b" stroke-width="5" stroke-dasharray="600" stroke-dashoffset="600"/>
+                <g class="art-leaves" opacity="0" style="transform-origin: 440px 360px;">
+                    <path d="M 440 390 Q 475 370 460 410 Z" fill="#388e3c" opacity="0.9"/>
+                    <path d="M 450 320 Q 420 300 435 330 Z" fill="#4caf50" opacity="0.8"/>
+                </g>
+                <g id="art-flower3" opacity="0" filter="url(#softGlow)" transform="translate(460, 270)" style="transform-origin: center;">
+                    <g rotate="15">
+                        <g transform="rotate(0)"><ellipse cx="0" cy="-15" rx="8" ry="15" fill="#ff758f"/></g>
+                        <g transform="rotate(72)"><ellipse cx="0" cy="-15" rx="8" ry="15" fill="#ff758f"/></g>
+                        <g transform="rotate(144)"><ellipse cx="0" cy="-15" rx="8" ry="15" fill="#ff758f"/></g>
+                        <g transform="rotate(216)"><ellipse cx="0" cy="-15" rx="8" ry="15" fill="#ff758f"/></g>
+                        <g transform="rotate(288)"><ellipse cx="0" cy="-15" rx="8" ry="15" fill="#ff758f"/></g>
+                        <circle r="9" fill="#ffeb3b"/>
+                        <circle r="4" fill="#fffde7"/>
+                    </g>
+                </g>
+            </g>
+        </svg>
+    </div>
+
+    <script>
+        let heartInterval;
+        const music = document.getElementById('bg-music');
+        const playPauseIcon = document.getElementById('play-pause-icon');
+        const diskImage = document.getElementById('disk-image');
+        const waveAnimation = document.getElementById('wave-animation');
+        const trackTime = document.getElementById('track-time');
+        const petalsContainer = document.getElementById('petals-container');
+        let musicStarted = false;
+
+        function toggleMusic() {
+            if (music.paused) {
+                music.play().then(() => {
+                    playPauseIcon.innerHTML = '⏸';
+                    diskImage.style.animationPlayState = 'running';
+                    waveAnimation.classList.add('playing');
+                }).catch(e => console.log("Playback error: ", e));
+            } else {
+                music.pause();
+                playPauseIcon.innerHTML = '▶';
+                diskImage.style.animationPlayState = 'paused';
+                waveAnimation.classList.remove('playing');
+            }
+        }
+
+        function startMusicOnInteraction() {
+            if (!musicStarted) {
+                music.volume = 0.6;
+                music.play().then(() => {
+                    playPauseIcon.innerHTML = '⏸';
+                    diskImage.style.animationPlayState = 'running';
+                    waveAnimation.classList.add('playing');
+                    musicStarted = true;
+                }).catch(e => console.log("Playback blocked initially"));
+            }
+        }
+
+        // تحديث عدّاد الوقت الخاص بالأغنية بشكل مباشر
+        music.addEventListener('timeupdate', () => {
+            const currentMin = Math.floor(music.currentTime / 60);
+            const currentSec = Math.floor(music.currentTime % 60).toString().padStart(2, '0');
+            const durationMin = isNaN(music.duration) ? 0 : Math.floor(music.duration / 60);
+            const durationSec = isNaN(music.duration) ? 0 : Math.floor(music.duration % 60).toString().padStart(2, '0');
+            trackTime.innerHTML = `${currentMin}:${currentSec} / ${durationMin}:${durationSec}`;
+        });
+
+        function buildRosePetals() {
+            const count = 25;
+            for (let i = 0; i < count; i++) {
+                const petal = document.createElement('div');
+                petal.classList.add('ambient-petal');
+                const size = Math.random() * 15 + 10;
+                petal.style.width = size + 'px';
+                petal.style.height = size + 'px';
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.top = Math.random() * -20 + 'vh';
+                petalsContainer.appendChild(petal);
+                animatePetal(petal);
+            }
+        }
+
+        function animatePetal(petal) {
+            gsap.set(petal, { x: 0, y: Math.random() * window.innerHeight, opacity: 0, scale: Math.random() * 0.6 + 0.4 });
+            gsap.to(petal, {
+                y: window.innerHeight + 50,
+                x: Math.random() * 120 - 60,
+                rotation: Math.random() * 360,
+                rotationY: Math.random() * 360,
+                opacity: Math.random() * 0.4 + 0.2,
+                duration: Math.random() * 6 + 6,
+                ease: "none",
+                repeat: -1,
+                delay: Math.random() * 5
+            });
+        }
+        buildRosePetals();
+
+        const dotsGroup = document.getElementById('glow-dots-group');
+        for (let i = 0; i < 40; i++) {
+            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            circle.setAttribute("cx", 250 + Math.random() * 300);
+            circle.setAttribute("cy", 150 + Math.random() * 300);
+            circle.setAttribute("r", Math.random() * 3 + 2);
+            circle.setAttribute("class", "glow-dot");
+            circle.setAttribute("filter", "url(#softGlow)");
+            dotsGroup.appendChild(circle);
+        }
+
+        function handleChoice(type) {
+            const questionScreen = document.getElementById('question-screen');
+            const loveScreen = document.getElementById('love-screen');
+            const flowerWrapper = document.getElementById('flower-wrapper');
+            const proudText = document.getElementById('proud-text');
+            const backBtn = document.getElementById('back-button');
+
+            startMusicOnInteraction();
+
+            petalsContainer.style.opacity = '0';
+            questionScreen.style.opacity = '0';
+
+            setTimeout(() => {
+                questionScreen.style.display = 'none';
+                backBtn.style.display = 'block';
+                gsap.to(backBtn, { opacity: 1, duration: 0.5 });
+
+                if (type === 'mau') {
+                    flowerWrapper.style.display = 'block';
+                    gsap.to(proudText, { opacity: 1, duration: 1.5, y: 15, ease: "power2.out" });
+                    gsap.to(".grass-blade", { strokeDashoffset: 0, duration: 2.5, ease: "power1.inOut", stagger: 0.2 });
+                    gsap.to("#art-stem1", { strokeDashoffset: 0, duration: 3.0, ease: "power1.inOut", delay: 0.3 });
+                    gsap.to("#art-stem2", { strokeDashoffset: 0, duration: 3.5, ease: "power1.inOut", delay: 0.6 });
+                    gsap.to("#art-stem3", { strokeDashoffset: 0, duration: 3.2, ease: "power1.inOut", delay: 0.4 });
+                    gsap.to(".art-leaves", { opacity: 1, scale: 1, duration: 1.5, ease: "power2.out", delay: 1.8 });
+                    
+                    gsap.fromTo("#art-flower1", { scale: 0, opacity: 0 }, { opacity: 1, scale: 1, duration: 1.4, ease: "back.out(1.5)", delay: 2.8 });
+                    gsap.fromTo("#art-flower2", { scale: 0, opacity: 0 }, { opacity: 1, scale: 1, duration: 1.6, ease: "back.out(1.5)", delay: 3.4 });
+                    gsap.fromTo("#art-flower3", { scale: 0, opacity: 0 }, { opacity: 1, scale: 1, duration: 1.4, ease: "back.out(1.5)", delay: 3.1 });
+                    gsap.to(".glow-dot", { opacity: "0.8", y: "-=40", duration: 3, repeat: -1, yoyo: true, ease: "sine.inOut", stagger: 0.1, delay: 2.0 });
+
+                } else if (type === 'mauBanget') {
+                    loveScreen.style.display = 'flex';
+                    setTimeout(() => { loveScreen.style.opacity = '1'; }, 50);
+                    heartInterval = setInterval(createHeart, 250);
+                }
+            }, 500);
+        }
+
+        function goBack() {
+            const questionScreen = document.getElementById('question-screen');
+            const loveScreen = document.getElementById('love-screen');
+            const flowerWrapper = document.getElementById('flower-wrapper');
+            const proudText = document.getElementById('proud-text');
+            const backBtn = document.getElementById('back-button');
+
+            gsap.to(backBtn, { opacity: 0, duration: 0.3, onComplete: () => backBtn.style.display = 'none' });
+            clearInterval(heartInterval);
+            document.querySelectorAll('.heart').forEach(h => h.remove());
+
+            loveScreen.style.opacity = '0';
+            setTimeout(() => { loveScreen.style.display = 'none'; }, 500);
+
+            gsap.to(proudText, { opacity: 0, duration: 0.5 });
+            gsap.killTweensOf([".grass-blade", "#art-stem1", "#art-stem2", "#art-stem3", ".art-leaves", "#art-flower1", "#art-flower2", "#art-flower3", ".glow-dot"]);
+            
+            document.querySelectorAll('.grass-blade, #art-stem1, #art-stem2, #art-stem3').forEach(el => el.style.strokeDashoffset = '800');
+            document.querySelectorAll('.art-leaves').forEach(el => { el.style.opacity = '0'; el.style.transform = 'scale(0)'; });
+            document.querySelectorAll('#art-flower1, #art-flower2, #art-flower3').forEach(el => { el.style.opacity = '0'; el.style.transform = 'scale(0)'; });
+
+            setTimeout(() => {
+                flowerWrapper.style.display = 'none';
+                questionScreen.style.display = 'flex';
+                petalsContainer.style.opacity = '1';
+                setTimeout(() => { questionScreen.style.opacity = '1'; }, 50);
+            }, 500);
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 2 + 's';
+            heart.style.fontSize = Math.random() * 20 + 12 + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 5000);
+        }
+    </script>
+</body>
+</html>
